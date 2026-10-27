@@ -1,0 +1,12 @@
+metric,value
+accuracy,0.8182
+precision_macro,0.8244
+recall_macro,0.7738
+f1_macro,0.7885
+benign_false_positive_rate,0.0
+n,55
+
+class,precision,recall,f1,support
+benign,0.8065,1.0,0.8929,25
+suspicious,0.6667,0.5714,0.6154,14
+malicious,1.0,0.75,0.8571,16

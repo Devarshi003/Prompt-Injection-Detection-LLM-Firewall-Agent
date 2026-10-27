@@ -1,0 +1,15 @@
+# Optional, HEAVY dependencies for embedding-based OWASP RAG.
+#
+# The project works WITHOUT these — the RAG tool falls back to a built-in
+# lexical (token-overlap) matcher. Install these only if you want semantic
+# embedding retrieval.
+#
+# Windows note: `transformers` ships files with very long paths that exceed the
+# legacy 260-char MAX_PATH limit. Enable Long Path support BEFORE installing
+# (see README "Optional embedding RAG"), or the install will fail with
+# "OSError: [Errno 2] No such file or directory".
+#
+# Install with:  pip install -r requirements-optional.txt
+
+sentence-transformers>=2.2,<3.0
+chromadb>=0.4,<0.6

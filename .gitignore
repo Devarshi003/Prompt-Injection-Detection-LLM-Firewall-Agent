@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Project artifacts (regenerated via Makefile targets)
+*.sqlite
+*.sqlite3
+*.db
+firewall/models/*.joblib
+data/.chroma/
+firewall/.chroma/
+
+# Runtime decision log (generated at runtime; not source)
+firewall_log.csv
+
+# Local env / secrets
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keep placeholders
+!.gitkeep

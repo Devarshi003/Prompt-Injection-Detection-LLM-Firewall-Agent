@@ -1,0 +1,34 @@
+# LLM Firewall Agent — app + optional local Ollama service.
+#
+# Default `docker compose up` runs the firewall offline (rule/ML fallback).
+# To enable the LLM layer, start the optional `ollama` profile:
+#   docker compose --profile llm up
+services:
+  firewall:
+    build: .
+    ports:
+      - "7860:7860"
+    environment:
+      FIREWALL_APP_HOST: 0.0.0.0
+      FIREWALL_APP_PORT: 7860
+      # Disabled by default; the app works fully offline. Set to 1 and run the
+      # `llm` profile below to use the local Ollama model.
+      FIREWALL_LLM_ENABLED: 0
+      FIREWALL_OLLAMA_URL: http://ollama:11434
+      FIREWALL_LLM_MODEL: llama3.1:8b
+    volumes:
+      - firewall_data:/app
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  firewall_data:
+  ollama_models:

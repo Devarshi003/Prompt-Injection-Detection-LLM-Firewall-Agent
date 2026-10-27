@@ -1,0 +1,30 @@
+# ---- Core (required) ----
+pydantic>=2.5,<3.0
+scikit-learn>=1.3,<2.0
+joblib>=1.3,<2.0
+numpy>=1.24,<2.1
+pandas>=2.0,<3.0
+gradio>=4.44,<5.0
+# gradio 4.x imports HfFolder, removed in huggingface_hub 1.0 — keep <1.0.
+huggingface_hub>=0.23,<1.0
+plotly>=5.18,<6.0
+matplotlib>=3.7,<4.0
+
+# ---- Optional, lightweight (graceful fallbacks exist if missing) ----
+# LLM client (only needed to call Ollama)
+requests>=2.31,<3.0
+# Agent orchestration (optional; explicit Python loop used if absent)
+langgraph>=0.2,<0.3
+
+# ---- Optional, HEAVY: embedding-based RAG ----
+# NOT installed by default. The OWASP RAG tool falls back to a lexical matcher
+# without these, so the app/tests/eval all work without them.
+# To enable embedding RAG, install requirements-optional.txt (see README).
+# Note (Windows): transformers has very long file paths; enable Long Path
+# support first or you will hit an OSError during install.
+#   sentence-transformers>=2.2,<3.0
+#   chromadb>=0.4,<0.6
+
+# ---- Dev / test ----
+pytest>=7.4,<9.0
+ruff>=0.4,<1.0
