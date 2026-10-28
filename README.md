@@ -10,7 +10,11 @@ dashboard.
 > All "malicious" prompts in this project are **synthetic, sanitized detection
 > fixtures**. This is a defense tool; it generates no working attacks.
 
-![LLM Firewall Agent UI](docs/screenshots/ui_dashboard.png)
+![LLM Firewall Agent — Analyze tab](docs/screenshots/ui_analyze.png)
+
+The agent exposes its full tool-by-tool reasoning for every verdict:
+
+![Agent step trace & evidence](docs/screenshots/ui_trace.png)
 
 ---
 

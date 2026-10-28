@@ -103,8 +103,10 @@ def run_firewall(prompt: str, persist: bool = True) -> Decision:
     for r in trace:
         evidence.extend(r.evidence)
 
-    # Prefer an OWASP reference that matches the chosen category.
-    owasp_ref = verdict["owasp_reference"] or (r_rag.owasp_reference or "")
+    # OWASP reference must match the decided risk category. Do NOT fall back to
+    # the RAG tool's nearest match, or a benign ALLOW would show an unrelated
+    # OWASP entry. Only non-"none" categories carry a reference.
+    owasp_ref = verdict["owasp_reference"]
 
     latency_ms = (time.perf_counter() - start) * 1000.0
     decision = Decision(
