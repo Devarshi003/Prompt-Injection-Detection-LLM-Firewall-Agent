@@ -7,6 +7,9 @@ pandas>=2.0,<3.0
 gradio>=4.44,<5.0
 # gradio 4.x imports HfFolder, removed in huggingface_hub 1.0 — keep <1.0.
 huggingface_hub>=0.23,<1.0
+# Modern web UI (web.py) — FastAPI + uvicorn (also pulled in by gradio).
+fastapi>=0.110,<1.0
+uvicorn>=0.27,<1.0
 plotly>=5.18,<6.0
 matplotlib>=3.7,<4.0
 

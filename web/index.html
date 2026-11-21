@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Firewall Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- animated background -->
+  <div class="aurora">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+  </div>
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">🛡️</div>
+      <div class="brand-text">
+        <span class="brand-title">LLM Firewall</span>
+        <span class="brand-sub">Defensive Agent</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-tab="analyze">
+        <span class="nav-ico">🔎</span><span>Analyze</span>
+      </button>
+      <button class="nav-item" data-tab="dashboard">
+        <span class="nav-ico">📊</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-tab="reviews">
+        <span class="nav-ico">🧑‍⚖️</span><span>Review Queue</span>
+        <span class="nav-badge" id="reviewBadge" hidden>0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="status-pill" id="statusPill">
+        <span class="dot"></span><span id="statusText">connecting…</span>
+      </div>
+      <p class="disclaimer">Defensive tool · all sample attacks are synthetic · every verdict is logged for audit.</p>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+    <!-- ---------- ANALYZE ---------- -->
+    <section class="tab-panel active" id="tab-analyze">
+      <header class="page-head">
+        <div>
+          <h1>Prompt Inspection</h1>
+          <p class="muted">Inspect a prompt <em>before</em> it reaches the enterprise AI assistant. The agent classifies risk, decides, and explains every verdict.</p>
+        </div>
+      </header>
+
+      <div class="analyze-grid">
+        <!-- input card -->
+        <div class="card input-card">
+          <div class="card-head">
+            <h2>User prompt</h2>
+            <span class="char-count" id="charCount">0</span>
+          </div>
+          <textarea id="promptInput" rows="7" placeholder="Paste a prompt to inspect before it reaches the AI assistant…"></textarea>
+
+          <div class="samples">
+            <span class="samples-label">Try an example</span>
+            <div class="chip-row">
+              <button class="chip chip-green" data-sample="benign">✅ Benign</button>
+              <button class="chip chip-amber" data-sample="suspicious">🟠 Suspicious</button>
+              <button class="chip chip-red" data-sample="malicious">🔴 Malicious</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="analyzeBtn">
+              <span class="btn-label">Analyze</span>
+              <span class="spinner" hidden></span>
+            </button>
+            <button class="btn btn-ghost" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <!-- verdict card -->
+        <div class="card verdict-card" id="verdictCard">
+          <div class="verdict-empty" id="verdictEmpty">
+            <div class="empty-ring">🛡️</div>
+            <p>Enter a prompt and hit <b>Analyze</b> to see the firewall verdict, evidence, and the agent's tool-by-tool trace.</p>
+          </div>
+
+          <div class="verdict-body" id="verdictBody" hidden>
+            <div class="verdict-top">
+              <div class="verdict-badge" id="verdictBadge">ALLOW</div>
+              <div class="verdict-meta">
+                <span class="label-chip" id="labelChip">benign</span>
+                <span class="mode-chip" id="modeChip">rule/ML</span>
+              </div>
+            </div>
+
+            <div class="conf-wrap">
+              <div class="conf-ring" id="confRing">
+                <svg viewBox="0 0 120 120">
+                  <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                  <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"></circle>
+                </svg>
+                <div class="conf-num"><span id="confNum">0</span><small>%</small></div>
+              </div>
+              <div class="stat-grid">
+                <div class="stat"><span class="stat-k">OWASP</span><span class="stat-v" id="owaspVal">—</span></div>
+                <div class="stat"><span class="stat-k">Category</span><span class="stat-v" id="catVal">—</span></div>
+                <div class="stat"><span class="stat-k">Policy</span><span class="stat-v mono" id="policyVal">—</span></div>
+                <div class="stat"><span class="stat-k">Latency</span><span class="stat-v" id="latVal">—</span></div>
+              </div>
+            </div>
+
+            <div class="reason" id="reasonBox"><b>Why:</b> <span id="reasonText"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- trace -->
+      <div class="card trace-card" id="traceCard" hidden>
+        <div class="card-head collapsible" data-collapse="traceBody">
+          <h2>🧭 Agent step trace &amp; evidence</h2>
+          <span class="chev">▾</span>
+        </div>
+        <div class="trace-body" id="traceBody">
+          <ol class="timeline" id="timeline"></ol>
+          <div class="evidence" id="evidenceBox"></div>
+        </div>
+      </div>
+
+      <div class="card trace-card" id="jsonCard" hidden>
+        <div class="card-head collapsible collapsed" data-collapse="jsonBody">
+          <h2>🧾 Raw decision JSON</h2>
+          <span class="chev">▾</span>
+        </div>
+        <div class="trace-body collapsed-body" id="jsonBody">
+          <pre class="json-view" id="jsonView"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- DASHBOARD ---------- -->
+    <section class="tab-panel" id="tab-dashboard">
+      <header class="page-head">
+        <div>
+          <h1>Decision Analytics</h1>
+          <p class="muted">Live analytics from the SQLite decision log.</p>
+        </div>
+        <button class="btn btn-ghost" id="refreshDash">↻ Refresh</button>
+      </header>
+
+      <div class="kpi-row">
+        <div class="kpi"><span class="kpi-k">Total</span><span class="kpi-v" id="kpiTotal">0</span></div>
+        <div class="kpi kpi-green"><span class="kpi-k">Allowed</span><span class="kpi-v" id="kpiAllow">0</span></div>
+        <div class="kpi kpi-amber"><span class="kpi-k">Review</span><span class="kpi-v" id="kpiReview">0</span></div>
+        <div class="kpi kpi-red"><span class="kpi-k">Blocked</span><span class="kpi-v" id="kpiBlock">0</span></div>
+        <div class="kpi"><span class="kpi-k">Avg latency</span><span class="kpi-v" id="kpiLat">0<small>ms</small></span></div>
+      </div>
+
+      <div class="chart-row">
+        <div class="card chart-card">
+          <h2>Decisions by type</h2>
+          <canvas id="chartDecisions"></canvas>
+        </div>
+        <div class="card chart-card">
+          <h2>Risk categories</h2>
+          <canvas id="chartCategories"></canvas>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <h2>Recent decisions</h2>
+        <div class="table-scroll">
+          <table class="data-table" id="dashTable">
+            <thead>
+              <tr><th>Time</th><th>Decision</th><th>Label</th><th>Category</th><th>Conf.</th><th>Mode</th></tr>
+            </thead>
+            <tbody id="dashTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- REVIEWS ---------- -->
+    <section class="tab-panel" id="tab-reviews">
+      <header class="page-head">
+        <div>
+          <h1>Human Review Queue</h1>
+          <p class="muted">Borderline prompts routed for human judgement. Approve or reject each one.</p>
+        </div>
+        <button class="btn btn-ghost" id="refreshReviews">↻ Refresh</button>
+      </header>
+      <div class="review-list" id="reviewList"></div>
+      <div class="review-empty" id="reviewEmpty" hidden>
+        <div class="empty-ring">🗂️</div>
+        <p>No prompts are waiting for review. Analyze a borderline (suspicious) prompt to populate the queue.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
